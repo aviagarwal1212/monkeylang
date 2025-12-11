@@ -16,7 +16,7 @@ defmodule Lexer do
   def out(%Lexer{tokens: tokens}), do: Enum.reverse(tokens)
 
   def read_char(%Lexer{input: "", tokens: tokens} = lexer) do
-    %{lexer | input: "", tokens: [parse_token("") | tokens]}
+    %{lexer | tokens: [parse_token("") | tokens]}
     |> out()
   end
 
@@ -30,7 +30,7 @@ defmodule Lexer do
       {:whitespace, _ch} ->
         %{lexer | input: rest, tokens: tokens}
 
-      {:number, ch} ->
+      {:integer, ch} ->
         {rest, number} = read_integer(rest, ch)
 
         %{lexer | input: rest, tokens: [number | tokens]}
@@ -45,7 +45,7 @@ defmodule Lexer do
     read_identifier(rest, identifier <> ch)
   end
 
-  def read_identifier(<<rest::binary>>, identifier), do: {rest, parse_identifier(identifier)}
+  def read_identifier(rest, identifier), do: {rest, parse_identifier(identifier)}
 
   def read_integer(<<ch::binary-size(1), rest::binary>>, identifier) when is_numeric(ch) do
     read_integer(rest, identifier <> ch)
@@ -64,7 +64,7 @@ defmodule Lexer do
   def parse_token(""), do: {:eof, ""}
   def parse_token(ch) when is_alphabet(ch), do: {:ident, ch}
   def parse_token(ch) when is_whitespace(ch), do: {:whitespace, ch}
-  def parse_token(ch) when is_numeric(ch), do: {:number, ch}
+  def parse_token(ch) when is_numeric(ch), do: {:integer, ch}
   def parse_token(ch), do: {:illegal, ch}
 
   def parse_identifier("let"), do: {:let, "let"}
